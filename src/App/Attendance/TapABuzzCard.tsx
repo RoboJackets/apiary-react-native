@@ -5,6 +5,7 @@ import { EventInfo, TeamInfo, postAttendance } from '../../Api/AttendanceApi';
 import BuzzCardPrompt, { BuzzCardTap } from '../../Components/BuzzCardPrompt';
 import MenuHeader from '../../Components/MenuHeader';
 import RoundedButton from '../../Components/RoundedButton';
+import Snackbar, { SnackbarMessage } from '../../Components/Snackbar';
 import ThemedText from '../../Components/ThemedText';
 import { AttendableType } from '../../constants/api/Models/Attendance';
 
@@ -39,6 +40,7 @@ function TapABuzzCard({
   const lastGtidRef = useRef<number | null>(null); // keep track of last gtid to prevent duplicates
   const [totalAttendees, setTotalAttendees] = useState<number>(0);
   const [lastAttendee, setLastAttendee] = useState<LastAttendeeProps | null>(null);
+  const [snackbar, setSnackbar] = useState<SnackbarMessage | null>(null);
 
   const recordAttendance = async ({ gtid, source }: BuzzCardTap) => {
     const props = {
@@ -62,6 +64,10 @@ function TapABuzzCard({
       id: gtid,
       name: attendeeName,
     });
+    setSnackbar({
+      id: Date.now(),
+      text: `Saved attendance for ${attendeeName}`,
+    });
   };
 
   function TopPanel() {
@@ -84,7 +90,7 @@ function TapABuzzCard({
   }
 
   return (
-    <>
+    <View style={styles.screen}>
       <TopPanel></TopPanel>
       <BuzzCardPrompt onBuzzCardTap={recordAttendance}></BuzzCardPrompt>
       <View style={styles.bottomPanel}>
@@ -93,11 +99,15 @@ function TapABuzzCard({
           <ThemedText style={styles.bottomPanelText} title={AttendanceGoals[totalAttendees]} />
         )}
       </View>
-    </>
+      <Snackbar message={snackbar} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   bottomPanel: {
     alignSelf: 'flex-end',
     marginTop: 'auto',

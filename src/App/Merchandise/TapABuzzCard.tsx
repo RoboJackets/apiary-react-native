@@ -10,6 +10,7 @@ import {
 import BuzzCardPrompt, { BuzzCardTap } from '../../Components/BuzzCardPrompt';
 import MenuHeader from '../../Components/MenuHeader';
 import RoundedButton from '../../Components/RoundedButton';
+import Snackbar, { SnackbarMessage } from '../../Components/Snackbar';
 import ThemedText from '../../Components/ThemedText';
 import { useTheme } from '../../Themes/ThemeContextProvider';
 
@@ -36,8 +37,10 @@ function TapABuzzCard({ merchandise, setMerchandise }: MerchandiseProps) {
   const [totalDistributed, setTotalDistributed] = useState<number>(0);
   const [lastScanned, setLastScanned] = useState<LastScannedProps | null>(null);
   const [dialog, setDialog] = useState<PickupDialog | null>(null);
+  const [snackbar, setSnackbar] = useState<SnackbarMessage | null>(null);
 
   const recordMerchandise = async (tap: BuzzCardTap) => {
+    setSnackbar(null);
     setDialog({ type: 'loading' });
 
     const res = await getDistributionStatus(api, merchandise.id, tap.gtid);
@@ -85,6 +88,10 @@ function TapABuzzCard({ merchandise, setMerchandise }: MerchandiseProps) {
     });
     setTotalDistributed((prev) => prev + 1);
     setDialog(null);
+    setSnackbar({
+      id: Date.now(),
+      text: `Saved pickup for ${res.data.user.name}`,
+    });
   };
 
   function TopPanel() {
@@ -106,7 +113,7 @@ function TapABuzzCard({ merchandise, setMerchandise }: MerchandiseProps) {
   }
 
   return (
-    <>
+    <View style={styles.screen}>
       <TopPanel></TopPanel>
       <BuzzCardPrompt onBuzzCardTap={recordMerchandise} paused={dialog !== null}></BuzzCardPrompt>
       <View style={styles.bottomPanel}>
@@ -115,13 +122,14 @@ function TapABuzzCard({ merchandise, setMerchandise }: MerchandiseProps) {
           title={`Total distributed: ${totalDistributed}`}
         />
       </View>
+      <Snackbar message={snackbar} />
       <PickupStatusDialog
         dialog={dialog}
         backgroundColor={currentTheme.background.toString()}
         onConfirm={confirmPickup}
         onDismiss={() => setDialog(null)}
       />
-    </>
+    </View>
   );
 }
 
@@ -187,6 +195,9 @@ function PickupStatusDialog({
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   bottomPanel: {
     alignSelf: 'flex-end',
     marginTop: 'auto',
