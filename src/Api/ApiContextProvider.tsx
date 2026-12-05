@@ -26,8 +26,7 @@ function createApiContext(environment: AppEnvironment) {
     const token = await getAuthToken(environment);
     console.log(config.baseURL);
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-      console.log(config.headers.Authorization);
+      config.headers.Authorization = `Bearer ${token.password}`;
     }
 
     return config;

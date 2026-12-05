@@ -40,8 +40,11 @@ function AttendanceScreen() {
 
   useEffect(() => {
     onRefreshUser(true);
-    getPermissions();
   }, []);
+
+  useEffect(() => {
+    getPermissions();
+  }, [user]);
 
   function AttendableSelectionScreen() {
     const [attendanceType, setAttendanceType] = useState<AttendableType>(AttendableType.NONE);
