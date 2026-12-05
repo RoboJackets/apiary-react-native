@@ -27,8 +27,9 @@ const styles = StyleSheet.create({
     margin: 10,
   },
   mainText: {
-    fontSize: 30,
-    marginBottom: 20,
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 12,
     textAlign: 'center',
   },
   subText: {
